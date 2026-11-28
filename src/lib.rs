@@ -1,8 +1,8 @@
 use std::error::Error;
-use std::{fs, thread};
+use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
-
+use rayon::prelude::*;
 pub struct Config{
     filetype:String,
     filepath:String,
@@ -25,14 +25,14 @@ impl Config{
 
 pub fn run(config: Config) -> Result<(), Box<dyn Error>>{
     if config.action.eq("--delete") || config.action.eq("-d"){
-        let _ = thread_share(config);
+        let _ = delete(config);
     }else{
         eprintln!("unsupported action:{}\nhelp:- use -d or --delete", config.action);
     }
     Ok(())
 }
 
-fn thread_share(config:Config) -> std::io::Result<()>{
+fn delete(config: Config) -> std::io::Result<()>{
     let files: Vec<PathBuf> = fs::read_dir(&config.filepath)?
         .filter_map(|entry| entry.ok())
         .filter(|entry| {
@@ -58,79 +58,22 @@ fn thread_share(config:Config) -> std::io::Result<()>{
             .expect("Failed to read line");
 
         if input.trim().to_lowercase() == "y"{
-            let mut chunks = files.chunks(files.len().max(4).div_ceil(4));
-
-            let chunk1 = chunks.next().unwrap().to_vec();
-            let chunk2 = chunks.next().unwrap().to_vec();
-            let chunk3 = chunks.next().unwrap().to_vec();
-            let chunk4 = chunks.next().unwrap().to_vec();
-
-            let thread_a = thread::spawn( move ||{
-                delete(chunk1);
+            files.par_iter().for_each(|file| {
+                match fs::remove_file(&file) {
+                    Ok(_) => println!("Deleted: {:?}", file),
+                    Err(e) => println!("Failed to delete {:?}: {}", file, e),
+                }
             });
+            for file in files{
 
-            let thread_b = thread::spawn( move ||{
-                delete(chunk2);
-            });
-
-            let thread_c = thread::spawn( move ||{
-                delete(chunk3);
-            });
-
-            let thread_d = thread::spawn( move ||{
-                delete(chunk4);
-            });
-
-            thread_a.join().unwrap();
-            thread_b.join().unwrap();
-            thread_c.join().unwrap();
-            thread_d.join().unwrap();
+            }
         }else{
-            println!("action has been cancelled");
+            println!("action has been terminated");
+
         }
+
+
     }
-
-
 
     Ok(())
-}
-
-fn delete(files: Vec<PathBuf>){
-              let mut chunks = files.chunks(files.len().max(4).div_ceil(4));
-
-              let chunk1 = chunks.next().unwrap().to_vec();
-              let chunk2 = chunks.next().unwrap().to_vec();
-              let chunk3 = chunks.next().unwrap().to_vec();
-              let chunk4 = chunks.next().unwrap().to_vec();
-
-              let thread_a = thread::spawn( move ||{
-                  execute(chunk1);
-              });
-
-              let thread_b = thread::spawn( move ||{
-                  execute(chunk2);
-              });
-
-              let thread_c = thread::spawn( move ||{
-                  execute(chunk3);
-              });
-
-              let thread_d = thread::spawn( move ||{
-                  execute(chunk4);
-              });
-
-              thread_a.join().unwrap();
-              thread_b.join().unwrap();
-              thread_c.join().unwrap();
-              thread_d.join().unwrap();
-
-}
-
-fn execute(files: Vec<PathBuf>){
-    for file in files{
-        match fs::remove_file(&file) {
-            Ok(_) => println!("Deleted: {:?}", file),
-            Err(e) => println!("Failed to delete {:?}: {}", file, e),
-        }
-    }
 }
