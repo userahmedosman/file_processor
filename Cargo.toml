@@ -5,6 +5,9 @@ edition = "2024"
 description = "A command-line tool to erase files by extension"
 license = "MIT"
 repository = "https://github.com/userahmedosman/file_processor"
+readme = "README.md"
+keywords = ["cli", "file", "filesystem"]
+categories = ["command-line-utilities"]
 
 
 [dependencies]
