@@ -1,4 +1,4 @@
-# multi-threaded file_processor
+# maltithreaded file_processor
 A file processor tool built using Rust intended to be used to erase large amount of specific filetype that are mixed with another files.
 
 ## usage
