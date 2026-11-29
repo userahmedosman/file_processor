@@ -1,14 +1,14 @@
 [package]
-name = "file_processor"
+name = "rmexten"
 version = "0.1.0"
 edition = "2024"
 description = "A command-line tool to erase files by extension"
 license = "MIT"
-repository = "https://github.com/userahmedosman/file_processor"
+repository = "https://github.com/userahmedosman/rmexten"
 readme = "README.md"
 keywords = ["cli", "file", "filesystem"]
 categories = ["command-line-utilities"]
-
+file.txt
 
 [dependencies]
 rayon = "1"
