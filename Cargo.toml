@@ -8,7 +8,7 @@ repository = "https://github.com/userahmedosman/rmexten"
 readme = "README.md"
 keywords = ["cli", "file", "filesystem"]
 categories = ["command-line-utilities"]
-file.txt
+
 
 [dependencies]
 rayon = "1"
