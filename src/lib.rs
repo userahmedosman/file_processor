@@ -2,7 +2,7 @@ use std::error::Error;
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
-
+use rayon::prelude::*;
 pub struct Config{
     filetype:String,
     filepath:String,
@@ -47,10 +47,12 @@ fn delete(config: Config) -> std::io::Result<()>{
       if files.len() == 0{
           eprintln!("no .txt files found");
       }else{
-
-          println!("warning:- you are about to execute a collective files erase action. Are you sure ?");
-          print!("\npress y or any other key to cancel: ");
-          std::io::stdout().flush().unwrap();
+          let affected_files = files.len();
+          println!("Warning ⚠️:- you are about to execute a collective files erase action. \n
+          This will affect {affected_files} files in the provided path. \n
+          Are you sure ?");
+          print!("\nPress `y` or any other key to cancel: ");
+          std::io::stdout().flush()?;
           let mut input = String::new();
 
           std::io::stdin()
@@ -58,12 +60,12 @@ fn delete(config: Config) -> std::io::Result<()>{
               .expect("Failed to read line");
 
           if input.trim().to_lowercase() == "y"{
-              for file in files{
-                  match fs::remove_file(&file) {
-                      Ok(_) => println!("Deleted: {:?}", file),
-                      Err(e) => println!("Failed to delete {:?}: {}", file, e),
+              files.par_iter().for_each(|file| {
+                  match fs::remove_file(file) {
+                      Ok(_) => println!("Deleted ✅: {:?}", file),
+                      Err(e) => println!("Failed ⛔: {:?}: {}", file, e),
                   }
-              }
+              });
           }else{
               println!("action has been terminated");
 
